@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zafiro — tu asistente para directos en Twitch</title>
+<meta name="description" content="Zafiro: comandos para Twitch y OBS, moderador del chat con IA, editor de clips verticales y órdenes de voz. Gratis para empezar.">
+<link rel="icon" href="zafiro.png">
+<meta property="og:title" content="Zafiro — tu asistente para directos">
+<meta property="og:description" content="Comandos para Twitch y OBS, moderador con IA, editor de clips y órdenes de voz.">
+<meta property="og:image" content="zafiro.png">
+<style>
+  :root { --bg: #0b0f1a; --panel: #111830; --panel2: #16203d; --line: #232c45; --text: #e6eaf5; --muted: #8b95b2;
+          --accent: #3d7bff; --accent2: #8fb6ff; --ok: #34c58a; --twitch: #9146ff; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  a { color: var(--accent2); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+  header { position: sticky; top: 0; z-index: 5; background: #0b0f1ae6; backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 22px; height: 62px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--text); text-decoration: none; }
+  .gem { width: 22px; height: 22px; transform: rotate(45deg); border-radius: 5px;
+         background: linear-gradient(135deg, #8fb6ff, #2a5fe0 60%, #173a99); box-shadow: 0 0 16px #3d7bff77; }
+  nav { display: flex; gap: 18px; margin-left: auto; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
+         border-radius: 10px; padding: 13px 22px; border: 0; cursor: pointer; font-size: 16px; }
+  .btn:hover { background: #2f6af0; }
+  .btn.small { padding: 8px 14px; font-size: 14px; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .hero { padding: 84px 0 56px; text-align: center; }
+  .hero h1 { font-size: clamp(34px, 5.5vw, 58px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -1px; }
+  .hero h1 span { background: linear-gradient(90deg, #8fb6ff, #3d7bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); font-size: 19px; max-width: 660px; margin: 0 auto 30px; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 32px; margin: 0 0 8px; text-align: center; }
+  .lead { color: var(--muted); text-align: center; margin: 0 auto 36px; max-width: 640px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .card .ico { font-size: 26px; }
+  .card h3 { margin: 8px 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; align-items: stretch; }
+  .plan { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; }
+  .plan.best { border-color: #3a5bb0; box-shadow: 0 0 0 1px #3a5bb0 inset, 0 10px 40px #1c3a8a33; }
+  .badge { align-self: flex-start; font-size: 12px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 99px; padding: 2px 10px; margin-bottom: 8px; }
+  .plan h3 { margin: 0; font-size: 22px; }
+  .price { font-size: 34px; font-weight: 800; margin: 8px 0 2px; }
+  .price small { font-size: 15px; color: var(--muted); font-weight: 400; }
+  .plan .note { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 20px; flex: 1; }
+  .plan li { padding: 5px 0 5px 26px; position: relative; font-size: 15px; }
+  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+  .plan li.no { color: var(--muted); }
+  .plan li.no::before { content: "–"; color: var(--muted); }
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px 20px 64px; position: relative; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; left: 20px; top: 18px; width: 30px; height: 30px; border-radius: 50%;
+                  background: var(--panel2); border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; color: var(--accent2); }
+  .step h3 { margin: 0 0 4px; font-size: 17px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  .req { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 6px 14px; font-size: 14px; color: var(--muted); }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 720px) { nav { display: none; } .hero { padding-top: 56px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#"><span class="gem"></span>Zafiro</a>
+    <nav><a href="#funciones">Funciones</a><a href="#planes">Planes</a><a href="#instalar">Instalar</a><a href="#preguntas">Preguntas</a></nav>
+    <a class="btn small" href="#" data-download>Descargar</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Tu asistente para<br><span>directos en Twitch</span></h1>
+    <p>Comandos para Twitch y OBS, un moderador que vigila tu chat, clips verticales listos para TikTok y órdenes de voz.
+       Todo en una app para Windows. Gratis para empezar.</p>
+    <a class="btn" href="#" data-download>⬇ Descargar Zafiro para Windows</a>
+    <div class="meta"><span data-version>Versión 1.0.0</span> · Windows 10 y 11 · unos 100 MB</div>
+  </div>
+
+  <section id="funciones">
+    <div class="wrap">
+      <h2>Todo lo que necesitas en directo</h2>
+      <p class="lead">Zafiro se conecta a tu canal de Twitch y a tu OBS, y trabaja mientras tú juegas o charlas.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">⚡</div><h3>Comandos</h3><p>Crea tus <b>!comandos</b> para el chat y para OBS: cambia de escena, muestra fuentes, silencia el micro, manda mensajes… con permisos y esperas.</p></div>
+        <div class="card"><div class="ico">🛡</div><h3>Moderador del chat</h3><p>Borra spam, enlaces y palabras prohibidas al momento. Con IA entiende insultos, acoso y odio, y te explica cada sanción.</p></div>
+        <div class="card"><div class="ico">🎬</div><h3>Editor de clips</h3><p>Convierte tus mejores momentos en vídeos verticales con subtítulos, zooms, filtros, efectos, transiciones y música.</p></div>
+        <div class="card"><div class="ico">🎙</div><h3>Órdenes de voz</h3><p>«Zafiro, clipea eso», «Zafiro, cambia a la escena de charla», «Zafiro, pon el modo lento». Sin tocar el teclado.</p></div>
+        <div class="card"><div class="ico">✨</div><h3>Momentos automáticos</h3><p>Detecta cuándo el chat explota o te ríes y guarda el momento para que solo tengas que aprobarlo.</p></div>
+        <div class="card"><div class="ico">📱</div><h3>Mando en el móvil</h3><p>Lanza comandos, cambia de escena y mira el chat desde el móvil, sin instalar nada de ninguna tienda.</p></div>
+        <div class="card"><div class="ico">📺</div><h3>Control de OBS</h3><p>Escenas, transiciones, audios, volumen, filtros, grabación, cámara virtual y capturas, desde Zafiro.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="planes">
+    <div class="wrap">
+      <h2>Planes</h2>
+      <p class="lead">Empieza gratis. Los planes de pago tienen 7 días de prueba y los cancelas cuando quieras.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Gratis</h3>
+          <div class="price">0 €</div>
+          <div class="note">Para siempre, sin tarjeta</div>
+          <ul>
+            <li>Comandos personalizados para Twitch y OBS</li>
+            <li>Moderador del chat por reglas</li>
+            <li class="no">Moderador con IA</li>
+            <li class="no">Editor de clips</li>
+            <li class="no">Órdenes de voz</li>
+          </ul>
+          <a class="btn ghost" href="#" data-download>Descargar gratis</a>
+        </div>
+        <div class="plan">
+          <h3>Básico</h3>
+          <div class="price">29,99 € <small>/mes</small></div>
+          <div class="note">7 días gratis</div>
+          <ul>
+            <li>Todo lo del plan Gratis</li>
+            <li>Moderador del chat con IA</li>
+            <li>Editor de clips verticales</li>
+            <li>IA con tu propia clave de Claude</li>
+            <li class="no">Órdenes de voz</li>
+          </ul>
+          <a class="btn ghost" href="#" data-download>Probar 7 días</a>
+        </div>
+        <div class="plan best">
+          <span class="badge">El más completo</span>
+          <h3>Completo</h3>
+          <div class="price">34,99 € <small>/mes</small></div>
+          <div class="note">7 días gratis</div>
+          <ul>
+            <li>Todo lo del plan Básico</li>
+            <li>Órdenes de voz</li>
+            <li>Clips y momentos automáticos</li>
+            <li>Control total de OBS por voz</li>
+            <li>Avisos de anuncios y resumen del directo</li>
+            <li>Personaliza tu asistente</li>
+            <li><b>IA incluida</b>, sin claves ni configuraciones</li>
+          </ul>
+          <a class="btn" href="#" data-download>Probar 7 días</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <div class="wrap">
+      <h2>Instálalo en 2 minutos</h2>
+      <p class="lead">No pide permisos de administrador y se desinstala desde «Aplicaciones instaladas» de Windows.</p>
+      <div class="steps">
+        <div class="step"><h3>Descarga</h3><p>Pulsa «Descargar» y abre <b>ZafiroSetup.exe</b>.</p></div>
+        <div class="step"><h3>Si Windows avisa</h3><p>Es normal en apps nuevas: pulsa <b>Más información</b> → <b>Ejecutar de todas formas</b>.</p></div>
+        <div class="step"><h3>Conecta Twitch</h3><p>En Zafiro → Ajustes, inicia sesión con tu cuenta de Twitch.</p></div>
+        <div class="step"><h3>Conecta OBS</h3><p>En OBS → Herramientas → Ajustes del servidor WebSocket, copia la contraseña en los Ajustes de Zafiro.</p></div>
+      </div>
+      <p class="lead" style="margin-top:28px">Requisitos</p>
+      <div class="req">
+        <span class="chip">Windows 10 u 11 (64 bits)</span><span class="chip">OBS Studio 28 o más nuevo</span>
+        <span class="chip">Cuenta de Twitch</span><span class="chip">Micrófono (para la voz)</span>
+        <span class="chip">Tarjeta NVIDIA opcional: voz más rápida</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="preguntas">
+    <div class="wrap" style="max-width:780px">
+      <h2>Preguntas frecuentes</h2>
+      <p class="lead"></p>
+      <details><summary>¿El plan Gratis es gratis de verdad?</summary><p>Sí, para siempre y sin tarjeta. Incluye los comandos personalizados y el moderador por reglas. Si quieres más, puedes probar los planes de pago 7 días gratis.</p></details>
+      <details><summary>¿Por qué Windows dice que protegió mi PC?</summary><p>Windows avisa con las aplicaciones nuevas que aún no conoce. Pulsa «Más información» y luego «Ejecutar de todas formas». Zafiro no necesita permisos de administrador.</p></details>
+      <details><summary>¿Necesito una tarjeta gráfica?</summary><p>No. Zafiro funciona con cualquier PC. Si tienes una tarjeta NVIDIA, la primera vez descarga la voz rápida (unos 1,2 GB, solo una vez) y las órdenes de voz se entienden mejor y antes.</p></details>
+      <details><summary>¿Qué es la clave de Claude del plan Básico?</summary><p>Claude es la IA que usa Zafiro. En el plan Básico pones tu propia clave (la creas en console.anthropic.com) y pagas a Anthropic lo que uses. En el plan Completo la IA ya va incluida.</p></details>
+      <details><summary>¿Puedo usarlo desde el móvil?</summary><p>Sí, como mando a distancia y gratis en todos los planes: lanza tus comandos, cambia de escena, mira el chat y cambia el modo del moderador. Zafiro funciona en tu PC, junto a OBS; con el móvil en tu misma WiFi, activa «Mando desde el móvil» en los Ajustes de Zafiro, abre en el móvil la dirección que te muestra y escribe el código. Para tenerlo como una app: «Añadir a pantalla de inicio».</p></details>
+      <details><summary>¿Cómo cancelo la suscripción?</summary><p>Desde el enlace del email de tu compra, cuando quieras. Sigues teniendo el plan hasta el final del mes pagado y después pasas al plan Gratis.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#"><span class="gem"></span>Zafiro</a>
+    <span>© 2026 Zafiro. Twitch y OBS son marcas de sus respectivos dueños.</span>
+  </div>
+</footer>
+
+<script>
+// En GitHub Pages (usuario.github.io/repositorio) el botón apunta al último instalador publicado
+// en GitHub Releases de ese mismo repositorio. Si la web va en otro sitio, pon aquí "usuario/repositorio".
+const REPO = "";
+const host = location.hostname.endsWith(".github.io")
+  ? location.hostname.split(".")[0] + "/" + (location.pathname.split("/")[1] || "zafiro") : REPO;
+const url = host ? `https://github.com/${host}/releases/latest/download/ZafiroSetup.exe` : "#instalar";
+document.querySelectorAll("[data-download]").forEach(a => a.href = url);
+if (host) fetch(`https://api.github.com/repos/${host}/releases/latest`).then(r => r.ok ? r.json() : null).then(r => {
+  if (r && r.tag_name) document.querySelectorAll("[data-version]").forEach(e => e.textContent = "Versión " + r.tag_name.replace(/^v/, ""));
+}).catch(() => {});
+</script>
+</body>
+</html>
