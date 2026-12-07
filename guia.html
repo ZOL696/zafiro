@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primeros pasos — Zafiro</title>
+<meta name="description" content="Cómo instalar Zafiro y conectarlo con Twitch, OBS y tu micrófono, paso a paso.">
+<link rel="icon" href="zafiro.png">
+<style>
+  :root { --bg: #0b0f1a; --panel: #111830; --panel2: #16203d; --line: #232c45; --text: #e6eaf5; --muted: #8b95b2;
+          --accent: #3d7bff; --accent2: #8fb6ff; --ok: #34c58a; --warn: #f0b44c; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  a { color: var(--accent2); }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 22px; }
+  header { position: sticky; top: 0; z-index: 5; background: #0b0f1ae6; backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 22px; height: 62px; max-width: 1080px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--text); text-decoration: none; }
+  .gem { width: 22px; height: 22px; transform: rotate(45deg); border-radius: 5px;
+         background: linear-gradient(135deg, #8fb6ff, #2a5fe0 60%, #173a99); box-shadow: 0 0 16px #3d7bff77; }
+  nav { display: flex; gap: 18px; margin-left: auto; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
+         border-radius: 10px; padding: 8px 14px; font-size: 14px; }
+  .btn:hover { background: #2f6af0; }
+  .hero { padding: 56px 0 24px; }
+  .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -1px; }
+  .hero p { color: var(--muted); font-size: 18px; margin: 0; }
+  .toc { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 22px; margin: 26px 0 10px; }
+  .toc ol { margin: 6px 0 0; padding-left: 22px; }
+  .toc li { padding: 2px 0; }
+  .toc a { text-decoration: none; }
+  section { padding: 34px 0 10px; }
+  h2 { font-size: 26px; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
+  h2 .n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--line);
+          display: grid; place-items: center; font-size: 16px; color: var(--accent2); }
+  .sub { color: var(--muted); margin: 0 0 14px; }
+  ol.do { padding-left: 22px; margin: 0 0 14px; }
+  ol.do li { padding: 4px 0; }
+  b.ui { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; font-weight: 600; white-space: nowrap; }
+  .tip, .warn { border-radius: 12px; padding: 12px 16px; margin: 12px 0; font-size: 15px; }
+  .tip { background: #12263f; border: 1px solid #22426e; }
+  .warn { background: #2b2414; border: 1px solid #5a4620; }
+  .tip b:first-child, .warn b:first-child { margin-right: 4px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p, details ul { color: var(--muted); margin: 10px 0 0; }
+  .check { list-style: none; padding: 0; }
+  .check li { padding: 5px 0 5px 28px; position: relative; }
+  .check li::before { content: "✓"; position: absolute; left: 2px; color: var(--ok); font-weight: 700; }
+  footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 720px) { nav { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="./"><span class="gem"></span>Zafiro</a>
+    <nav><a href="./#funciones">Funciones</a><a href="./#planes">Planes</a><a href="guia.html">Guía</a><a href="./#preguntas">Preguntas</a></nav>
+    <a class="btn" href="./" data-download>Descargar</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Primeros pasos con Zafiro</h1>
+    <p>De cero a usar Zafiro en tu directo en unos 10 minutos: instalarlo, activarlo y conectarlo con Twitch, OBS y tu micrófono.</p>
+  </div>
+
+  <div class="toc">
+    <b>En esta guía</b>
+    <ol>
+      <li><a href="#instalar">Instalar Zafiro</a></li>
+      <li><a href="#licencia">Activar tu licencia</a></li>
+      <li><a href="#twitch">Conectar Twitch</a></li>
+      <li><a href="#obs">Conectar OBS</a></li>
+      <li><a href="#repeticion">Activar el buffer de repetición (para los clips)</a></li>
+      <li><a href="#micro">Elegir el micrófono y probar la voz</a></li>
+      <li><a href="#movil">Mando desde el móvil (opcional)</a></li>
+      <li><a href="#listo">Comprobación final</a></li>
+      <li><a href="#problemas">Si algo no funciona</a></li>
+    </ol>
+  </div>
+
+  <section id="instalar">
+    <h2><span class="n">1</span>Instalar Zafiro</h2>
+    <p class="sub">Necesitas Windows 10 u 11 (64 bits) y OBS Studio 28 o más nuevo.</p>
+    <ol class="do">
+      <li>En la <a href="./">página de Zafiro</a> pulsa <b class="ui">Descargar</b>. Se baja <b>ZafiroSetup.exe</b> (unos 100 MB).</li>
+      <li>Ábrelo. Si Windows muestra <b>«Windows protegió tu PC»</b>, pulsa <b class="ui">Más información</b> y luego <b class="ui">Ejecutar de todas formas</b>.</li>
+      <li>Sigue el instalador. No pide permisos de administrador.</li>
+      <li>Abre Zafiro desde el menú Inicio o el acceso directo del escritorio.</li>
+    </ol>
+    <div class="tip"><b>¿Por qué sale ese aviso?</b> Windows avisa con todas las apps nuevas que aún no conoce. Es normal y no hace falta desactivar nada.</div>
+  </section>
+
+  <section id="licencia">
+    <h2><span class="n">2</span>Activar tu licencia</h2>
+    <p class="sub">Solo si tienes un plan de pago o una clave que te hayan regalado. Sin clave, Zafiro funciona con el plan Gratis.</p>
+    <ol class="do">
+      <li>Arriba en Zafiro pulsa el botón del plan: <b class="ui">Plan Gratis · mejorar</b>.</li>
+      <li>En la ventana <b>«Activa Zafiro»</b>, pega tu clave entera en <b class="ui">Tu clave de licencia</b>. Empieza por <code>ZAFIRO-</code> o <code>ZST-</code>; cópiala completa, sin espacios.</li>
+      <li>Pulsa <b class="ui">Activar</b>. El botón de arriba cambiará al nombre de tu plan.</li>
+    </ol>
+    <div class="warn"><b>Una clave, un PC.</b> Si cambias de ordenador, en esa misma ventana pulsa <b class="ui">Quitar la licencia de este PC</b> y actívala en el nuevo.</div>
+  </section>
+
+  <section id="twitch">
+    <h2><span class="n">3</span>Conectar Twitch</h2>
+    <ol class="do">
+      <li>En Zafiro, abre <b class="ui">Ajustes</b>.</li>
+      <li>En el apartado <b>Twitch</b> pulsa <b class="ui">Conectar con Twitch</b>.</li>
+      <li>Se abre Twitch en el navegador: inicia sesión con <b>tu cuenta de streamer</b> y pulsa <b class="ui">Autorizar</b>.</li>
+      <li>Vuelve a Zafiro: verás <b>«✓ ¡Conectado!»</b> y Zafiro se reinicia solo.</li>
+    </ol>
+    <div class="tip"><b>Importante:</b> conecta la cuenta del canal donde haces directo, no la de un bot o moderador. Zafiro necesita esos permisos para moderar, crear clips y cambiar el título o la categoría.</div>
+  </section>
+
+  <section id="obs">
+    <h2><span class="n">4</span>Conectar OBS</h2>
+    <p class="sub">Zafiro controla OBS a través de su servidor WebSocket, que ya viene dentro de OBS.</p>
+    <p><b>En OBS:</b></p>
+    <ol class="do">
+      <li>Menú <b class="ui">Herramientas</b> → <b class="ui">Ajustes del servidor WebSocket</b>.</li>
+      <li>Marca <b class="ui">Habilitar servidor WebSocket</b>.</li>
+      <li>Deja el puerto en <b>4455</b> y marca <b class="ui">Habilitar autenticación</b>.</li>
+      <li>Pulsa <b class="ui">Mostrar información de conexión</b> y copia la <b>contraseña</b>.</li>
+      <li>Pulsa <b class="ui">Aplicar</b> y <b class="ui">Aceptar</b>.</li>
+    </ol>
+    <p><b>En Zafiro → Ajustes → OBS:</b></p>
+    <ol class="do">
+      <li><b>Dirección de OBS:</b> <code>localhost</code> (si OBS está en el mismo PC, que es lo normal).</li>
+      <li><b>Puerto:</b> <code>4455</code>.</li>
+      <li><b>Contraseña del WebSocket:</b> pega la que copiaste.</li>
+      <li>Pulsa <b class="ui">Guardar cambios</b>. Zafiro se reinicia y se conecta a OBS.</li>
+    </ol>
+    <div class="warn"><b>OBS tiene que estar abierto</b> para que Zafiro pueda cambiar escenas, audios o guardar clips. Si abres OBS después, Zafiro se conecta solo en cuanto lo detecta.</div>
+  </section>
+
+  <section id="repeticion">
+    <h2><span class="n">5</span>Activar el buffer de repetición (para los clips)</h2>
+    <p class="sub">Es lo que permite decir «Zafiro, clipea eso» y guardar los últimos segundos del directo en calidad original.</p>
+    <ol class="do">
+      <li>En OBS: <b class="ui">Archivo</b> → <b class="ui">Ajustes</b> → <b class="ui">Salida</b>.</li>
+      <li>Busca <b>Buffer de repetición</b> (en modo «Simple» está abajo; en modo «Avanzado», en la pestaña <b class="ui">Buffer de repetición</b>).</li>
+      <li>Marca <b class="ui">Activar buffer de repetición</b>.</li>
+      <li><b>Tiempo máximo de repetición:</b> 60 segundos es un buen punto de partida (más tiempo = más memoria RAM).</li>
+      <li>Pulsa <b class="ui">Aplicar</b> y <b class="ui">Aceptar</b>.</li>
+    </ol>
+    <div class="tip"><b>No hace falta pulsar nada más:</b> al conectarse, Zafiro pone el buffer a grabar él solo. Los clips se guardan en la carpeta de grabaciones de OBS (<b class="ui">Ajustes</b> → <b class="ui">Salida</b> → <b>Ruta de grabación</b>).</div>
+  </section>
+
+  <section id="micro">
+    <h2><span class="n">6</span>Elegir el micrófono y probar la voz</h2>
+    <p class="sub">Las órdenes de voz son del plan Completo. Con los otros planes puedes saltarte este paso.</p>
+    <ol class="do">
+      <li>En <b class="ui">Ajustes</b> → <b>Voz</b> → <b>Micrófono</b>, elige el tuyo (vacío = el predeterminado de Windows).</li>
+      <li><b>Palabra de activación:</b> por defecto es <b>«Zafiro»</b>. Cámbiala si quieres, mejor por una palabra poco común.</li>
+      <li><b>Precisión del reconocimiento:</b> deja <b>Automática (recomendada)</b>.</li>
+      <li>Pulsa <b class="ui">Guardar cambios</b>.</li>
+      <li>Pruébalo: di <b>«Zafiro, ¿qué escenas tengo?»</b>. Zafiro te contesta con la lista de escenas de OBS.</li>
+    </ol>
+    <div class="tip"><b>Si tienes tarjeta NVIDIA:</b> la primera vez Zafiro descarga la voz rápida (unos 1,2 GB, solo una vez). Mientras tanto funciona igual, solo que algo más lento.</div>
+  </section>
+
+  <section id="movil">
+    <h2><span class="n">7</span>Mando desde el móvil (opcional)</h2>
+    <p class="sub">Lanza comandos, cambia de escena y mira el chat desde el móvil. Gratis en todos los planes.</p>
+    <ol class="do">
+      <li>En <b class="ui">Ajustes</b> → <b>Mando desde el móvil</b>, actívalo y guarda.</li>
+      <li>Windows pedirá permiso de red: acepta para <b>«Redes privadas»</b>.</li>
+      <li>Con el móvil en <b>la misma WiFi</b> que el PC, abre la dirección que te muestra Zafiro y escribe el código de 6 cifras.</li>
+      <li>Para tenerlo como una app: en el navegador del móvil, <b class="ui">Añadir a pantalla de inicio</b>.</li>
+    </ol>
+    <div class="tip"><b>¿Fuera de casa, con datos?</b> Activa también <b>Mando fuera de casa</b>. La dirección cambia cada vez que abres Zafiro; te da un enlace para mandártelo al móvil que se empareja solo.</div>
+  </section>
+
+  <section id="listo">
+    <h2><span class="n">8</span>Comprobación final</h2>
+    <p class="sub">Si todo esto funciona, ya estás listo para el directo:</p>
+    <ul class="check">
+      <li>Zafiro muestra tu plan arriba (o «Plan Gratis»).</li>
+      <li>En Ajustes → Twitch aparece tu cuenta conectada.</li>
+      <li>«Zafiro, cambia a la escena …» cambia la escena en OBS (o lánzalo con un <code>!comando</code> si usas el plan Gratis).</li>
+      <li>«Zafiro, clipea eso» guarda un vídeo en la carpeta de grabaciones de OBS.</li>
+      <li>Para estrenar el moderador sin riesgo, di «Zafiro, modo observador»: solo avisa y no sanciona.</li>
+    </ul>
+  </section>
+
+  <section id="problemas">
+    <h2><span class="n">9</span>Si algo no funciona</h2>
+    <details><summary>Zafiro no se conecta a OBS</summary>
+      <ul>
+        <li>Comprueba que OBS está abierto y que en <b>Herramientas → Ajustes del servidor WebSocket</b> está marcado <b>Habilitar servidor WebSocket</b>.</li>
+        <li>Vuelve a copiar la contraseña desde <b>Mostrar información de conexión</b> y pégala en Zafiro, sin espacios al principio ni al final.</li>
+        <li>El puerto tiene que ser el mismo en los dos sitios (4455).</li>
+        <li>Tu OBS tiene que ser la versión 28 o más nueva (<b>Ayuda → Acerca de</b>).</li>
+      </ul>
+    </details>
+    <details><summary>«No se pudo activar el buffer de repetición»</summary>
+      <p>Falta activarlo en OBS: mira el <a href="#repeticion">paso 5</a>. Después reinicia Zafiro.</p>
+    </details>
+    <details><summary>Zafiro no me oye o no me entiende</summary>
+      <ul>
+        <li>Revisa que en <b>Ajustes → Voz → Micrófono</b> está el micrófono correcto y que no está silenciado en Windows.</li>
+        <li>Di la palabra de activación clara al principio: «Zafiro, …».</li>
+        <li>Si te sale un aviso de silencio, comprueba que el micrófono está conectado: Zafiro lo vuelve a abrir solo cuando vuelve a llegar sonido.</li>
+      </ul>
+    </details>
+    <details><summary>Twitch me pide iniciar sesión otra vez</summary>
+      <p>Pulsa <b>Ajustes → Conectar con Twitch</b> de nuevo. Si solo te has quedado sin internet un rato, no hace falta: la sesión se mantiene y Zafiro vuelve a conectar solo.</p>
+    </details>
+    <details><summary>Los clips de Twitch fallan</summary>
+      <p>Twitch solo deja crear clips con el canal <b>en directo</b>. Fuera de directo, la repetición de OBS sí se guarda.</p>
+    </details>
+    <details><summary>La clave de licencia no se activa</summary>
+      <ul>
+        <li>Cópiala entera, desde <code>ZAFIRO-</code> o <code>ZST-</code> hasta el final, sin espacios ni saltos de línea.</li>
+        <li>Si la tenías en otro PC, quítala allí primero (<b>Quitar la licencia de este PC</b>).</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 Zafiro. Twitch y OBS son marcas de sus respectivos dueños. · <a href="./">Volver a la página principal</a></div>
+</footer>
+
+<script>
+// El botón «Descargar» baja el último instalador publicado en GitHub Releases (igual que en la portada).
+const host = location.hostname.endsWith(".github.io")
+  ? location.hostname.split(".")[0] + "/" + (location.pathname.split("/")[1] || "zafiro") : "";
+if (host) document.querySelectorAll("[data-download]").forEach(a => a.href = `https://github.com/${host}/releases/latest/download/ZafiroSetup.exe`);
+</script>
+</body>
+</html>
